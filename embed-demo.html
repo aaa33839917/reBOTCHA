@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>reBOTCHA · 嵌入式组件演示</title>
+<style>
+  /* 故意写得很"脏"的宿主样式，用来证明 Shadow DOM 隔离生效 */
+  * { font-family: "Comic Sans MS", "楷体", cursive !important; }
+  button { background: hotpink !important; border: 3px dashed red !important; border-radius: 0 !important; color: #000 !important; }
+  input { border: 3px dotted green !important; background: #ffe !important; font-size: 20px !important; }
+  div { line-height: 2.4; }
+  body { margin: 0; padding: 32px; background: #fafafa; color: #222; }
+  .shell { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; }
+  .note { font-size: 12px; color: #777; line-height: 1.8; }
+  .panel { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 20px; margin: 18px 0; }
+  .badge { display: inline-block; font-size: 11px; color: #0f9d58; border: 1px solid #0f9d58; border-radius: 999px; padding: 1px 8px; }
+  pre { background: #111; color: #ddd; padding: 12px; border-radius: 6px; font-size: 11px; overflow: auto; }
+  code { font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <h1>宿主页面 · 嵌入式演示</h1>
+  <p class="note">
+    这一页的全局 CSS 被故意写坏：按钮都是粉色虚线框、输入框绿色点线、字体强制 Comic Sans。
+    下面的验证组件完全不受影响，因为它住在 Shadow DOM 里。<br>
+    组件也不会反过来污染这一页：它没有加载 iframe，没有额外请求，没有任何全页面式布局。
+  </p>
+
+  <div class="panel">
+    <span class="badge">modal 模式（默认，同 reCAPTCHA）</span>
+    <p class="note">复选框内联在页面里，点击后题目浮在遮罩上。</p>
+    <div id="slot-modal" data-rebotcha data-mode="modal" data-callback="onPassed"></div>
+  </div>
+
+  <div class="panel">
+    <span class="badge">inline 模式</span>
+    <p class="note">就地展开，不弹浮层 —— 适合已经在自己弹窗里的场景。</p>
+    <div id="slot-inline" data-rebotcha data-mode="inline" data-input="rebotcha-token"></div>
+  </div>
+
+  <div class="panel">
+    <span class="badge">JS API</span>
+    <pre id="out">// getResponse() 结果会打印在这里</pre>
+    <button id="btnRead" style="padding:8px 16px;font-size:13px;cursor:pointer">读取两个组件的 token</button>
+    <button id="btnReset" style="padding:8px 16px;font-size:13px;cursor:pointer">全部重置</button>
+  </div>
+</div>
+
+<script src="v1/api.js"></script>
+<script>
+  function onPassed(token, detail) {
+    document.getElementById('out').textContent =
+      'rebotcha:success\n' + JSON.stringify({ token: token, score: detail.score, solvedMs: detail.solvedMs }, null, 2);
+  }
+  document.getElementById('btnRead').onclick = function () {
+    var a = reBOTCHA.getResponse('slot-modal');
+    var b = reBOTCHA.getResponse('slot-inline');
+    document.getElementById('out').textContent =
+      'modal : ' + (a || '(未通过)') + '\n\ninline: ' + (b || '(未通过)');
+  };
+  document.getElementById('btnReset').onclick = function () {
+    reBOTCHA.reset('slot-modal');
+    reBOTCHA.reset('slot-inline');
+    document.getElementById('out').textContent = '// 已重置';
+  };
+</script>
+</body>
+</html>

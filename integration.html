@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>接入示例 · 只引用一个 URL</title>
+<style>
+  :root { --line: #e5e7eb; --ink: #111827; --sub: #6b7280; --danger: #dc2626; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 60px; background: #f6f7f9; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .lead { font-size: 13px; color: var(--sub); line-height: 1.8; margin: 0 0 22px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row b { font-size: 13px; font-weight: 500; }
+  .row span { font-size: 12px; color: var(--sub); }
+  .row button {
+    margin-left: auto; background: #fff; border: 1px solid #fca5a5; color: var(--danger);
+    border-radius: 6px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; font-family: inherit;
+  }
+  .row button:hover { background: #fef2f2; }
+  pre {
+    margin: 0; padding: 14px 16px; background: #0f172a; color: #cbd5e1; border-radius: 8px;
+    font-size: 11.5px; line-height: 1.9; overflow: auto;
+  }
+  pre b { color: #f6821f; font-weight: 500; }
+  .note { font-size: 12px; color: var(--sub); line-height: 1.8; margin: 10px 0 0; }
+  .modal { position: fixed; inset: 0; background: rgba(17,24,39,.5); display: none; place-items: center; padding: 20px; }
+  .modal.open { display: grid; }
+  .sheet { width: 520px; max-width: 100%; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 24px 60px rgba(17,24,39,.3); }
+  .sheet h2 { font-size: 16px; margin: 0 0 6px; }
+  .sheet p { font-size: 12.5px; color: var(--sub); line-height: 1.7; margin: 0 0 16px; }
+  .sheet .target { font-size: 12px; background: #f9fafb; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 16px; line-height: 1.6; }
+  .acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  .acts button { border-radius: 6px; padding: 8px 16px; font-size: 13px; cursor: pointer; font-family: inherit; border: 1px solid var(--line); background: #fff; }
+  .acts .go { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .acts .go:disabled { background: #e5e7eb; border-color: #e5e7eb; color: #9ca3af; cursor: default; }
+  .status { font-size: 12px; color: var(--sub); margin-top: 14px; }
+  .status.bad { color: var(--danger); }
+  .status.ok { color: #16a34a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>接入示例：只引用一个 URL</h1>
+  <p class="lead">
+    这一页没有任何组件源码的副本。它只做了两件事：加载 <code>v1/api.js</code>，然后调用
+    <code>reBOTCHA.render()</code>。组件更新时，所有接入方自动同步。
+  </p>
+
+  <div class="card">
+    <div class="row">
+      <div><b>ubuntu-24.04.iso</b><br><span>4.7 GB · 已完成</span></div>
+      <button data-del="ubuntu-24.04.iso">删除</button>
+    </div>
+    <div class="row">
+      <div><b>model-weights.bin</b><br><span>2.1 GB · 已完成</span></div>
+      <button data-del="model-weights.bin">删除</button>
+    </div>
+    <div class="row">
+      <div><b>dataset-2026.tar</b><br><span>880 MB · 已完成</span></div>
+      <button data-del="dataset-2026.tar">删除</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <pre>&lt;script src="<b>v1/api.js?render=explicit&amp;onload=initRebotcha</b>"&gt;&lt;/script&gt;
+
+function initRebotcha() {
+  reBOTCHA.render('#rebotcha-slot', {
+    mode: 'inline',
+    theme: 'light',
+    callback: function (token) { /* 通过，token 拿去提交 */ }
+  });
+}</pre>
+    <p class="note">`render=explicit` 表示不自动扫描，完全由代码控制挂载时机——适合弹窗这类按需出现的场景。</p>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2>删除下载任务</h2>
+    <p>文件与服务端记录将一并删除，此操作不可撤销。</p>
+    <div class="target" id="target"></div>
+    <div id="rebotcha-slot"></div>
+    <div class="status" id="status">请先完成验证。</div>
+    <div class="acts">
+      <button id="cancel">取消</button>
+      <button class="go" id="confirm" disabled>确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script src="v1/api.js?render=explicit&onload=initRebotcha"></script>
+<script>
+  var pending = null;
+  var widgetId = null;
+  var token = '';
+
+  function initRebotcha() {
+    widgetId = reBOTCHA.render('#rebotcha-slot', {
+      mode: 'inline',
+      theme: 'light',
+      callback: function (t) {
+        token = t;
+        document.getElementById('confirm').disabled = false;
+        var st = document.getElementById('status');
+        st.textContent = '验证通过，可以删除。';
+        st.className = 'status ok';
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-del]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openDelete(btn.getAttribute('data-del')); });
+  });
+
+  function openDelete(name) {
+    pending = name;
+    token = '';
+    document.getElementById('target').textContent = name + ' · 删除后不可恢复';
+    document.getElementById('confirm').disabled = true;
+    var st = document.getElementById('status');
+    st.textContent = '请先完成验证。';
+    st.className = 'status';
+    reBOTCHA.reset(widgetId);
+    document.getElementById('modal').classList.add('open');
+  }
+
+  document.getElementById('cancel').addEventListener('click', function () {
+    document.getElementById('modal').classList.remove('open');
+  });
+
+  document.getElementById('confirm').addEventListener('click', function () {
+    var st = document.getElementById('status');
+    st.textContent = '已删除：' + pending + '（token ' + token.slice(0, 12) + '…）';
+    st.className = 'status ok';
+    document.getElementById('confirm').disabled = true;
+    setTimeout(function () { document.getElementById('modal').classList.remove('open'); }, 1200);
+  });
+</script>
+</body>
+</html>
