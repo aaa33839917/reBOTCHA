@@ -16,6 +16,20 @@ reBOTCHA/
 └── LICENSE              MIT
 ```
 
+## 在线演示
+
+| 页面 | 地址 |
+| --- | --- |
+| 示例页 | https://aaa33839917.github.io/reBOTCHA/ |
+| 接入示例（只引 URL） | https://aaa33839917.github.io/reBOTCHA/integration.html |
+| 样式隔离演示 | https://aaa33839917.github.io/reBOTCHA/embed-demo.html |
+
+托管脚本可以直接引用 GitHub Pages 上的这份：
+
+```html
+<script src="https://aaa33839917.github.io/reBOTCHA/v1/api.js" async defer></script>
+```
+
 ## 运行托管服务
 
 ```bash
