@@ -16,6 +16,11 @@ reBOTCHA/
 └── LICENSE              MIT
 ```
 
+## 版本
+
+当前版本 **v2.0.0**，变更记录见 [CHANGELOG.md](CHANGELOG.md)，
+下载见 [Releases](https://github.com/aaa33839917/reBOTCHA/releases)。
+
 ## 在线演示
 
 | 页面 | 地址 |
